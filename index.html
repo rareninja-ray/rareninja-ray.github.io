@@ -1,0 +1,534 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raremaster_ray | Pixel Life</title>
+  <script>
+    /* Night theme follows the visitor's local clock (after 7 PM / before 6 AM). Set before first paint to avoid a flash.
+       Preview override: add ?night=1 or ?day=1 to the address to force a theme. */
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        var h = new Date().getHours();
+        var isNight = q.get('night') === '1' ? true : (q.get('day') === '1' ? false : (h >= 19 || h < 6));
+        if (isNight) document.documentElement.classList.add('night');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=10" />
+</head>
+<body class="intro-open">
+
+  <!-- ===== AOT-Style Intro Curtain ===== -->
+  <div id="intro" class="intro-screen" role="dialog" aria-label="Welcome">
+    <div class="intro-grunge"></div>
+    <div class="intro-slash intro-slash-a"></div>
+    <div class="intro-slash intro-slash-b"></div>
+    <div class="intro-content">
+      <svg class="intro-emblem" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="emblemGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe6a8" />
+            <stop offset="100%" stop-color="#c9902f" />
+          </linearGradient>
+        </defs>
+        <g stroke="#f0e4cc" stroke-width="4" fill="rgba(240,228,204,0.08)" stroke-linejoin="round">
+          <path d="M100 22 L150 42 L150 104 Q142 146 100 168 Q58 146 50 104 L50 42 Z" />
+        </g>
+        <g fill="url(#emblemGold)" stroke="#3a1c0c" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M96 100 Q66 92 52 70 Q74 78 96 86 Z" />
+          <path d="M94 108 Q60 104 42 86 Q68 92 94 98 Z" />
+          <path d="M92 118 Q60 118 38 104 Q66 108 94 110 Z" />
+          <path d="M104 100 Q134 92 148 70 Q126 78 104 86 Z" />
+          <path d="M106 108 Q140 104 158 86 Q132 92 106 98 Z" />
+          <path d="M108 118 Q140 118 162 104 Q134 108 106 110 Z" />
+        </g>
+        <path d="M100 104 l 13 13 l -13 13 l -13 -13 Z" fill="#f0e4cc" stroke="#3a1c0c" stroke-width="2.5" />
+      </svg>
+      <p class="intro-kicker">A STORY BEYOND THE WALLS</p>
+      <h1 class="intro-title" data-text="Raremaster_ray">Raremaster_ray</h1>
+      <p class="intro-tagline">CHASE YOUR DREAMS&nbsp;:)</p>
+      <button class="intro-skip" id="introSkip" type="button">ENTER THE WALLS ⚔</button>
+    </div>
+    <p class="intro-foot">SINSO_SASOGAYO</p>
+  </div>
+
+  <!-- ===== Original AOT-Inspired Background Canvas ===== -->
+  <canvas id="bgCanvas" class="layer-bg"></canvas>
+
+  <!-- ===== Floating Pixel Pets (butterflies) ===== -->
+  <canvas id="petsCanvas" class="layer-pets"></canvas>
+
+  <!-- ===== Music ===== -->
+  <audio id="bgMusic" src="aot.mp3" loop preload="auto"></audio>
+
+  <!-- ===== Navigation ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="logo" onclick="scrollTo('#about')">RAY'S STORY ✧</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about" class="nav-link">About Me</a></li>
+      <li><a href="#birthday" class="nav-link">🎂 Birthday</a></li>
+      <li><a href="#life" class="nav-link">My Life</a></li>
+      <li><a href="#favs" class="nav-link">Favourite Stuff</a></li>
+      <li><a href="#projects" class="nav-link">Working On</a></li>
+      <li><a href="#game" class="nav-link">Play Game</a></li>
+      <li><a href="#letters" class="nav-link">Letters</a></li>
+      <li><a href="#help" class="nav-link">Help</a></li>
+    </ul>
+    <button class="music-btn" id="musicBtn" aria-label="Toggle background music" title="Toggle music">🎵 Music: OFF</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+  </nav>
+
+  <!-- ===== Cute Ghibli-Inspired Chibi Boy Avatar (original art) ===== -->
+  <aside class="avatar-sidebar" id="avatarSidebar">
+    <div class="avatar-inner">
+      <div class="avatar-svg-wrap" id="avatarWrap" title="Click me!">
+        <svg class="ghibli-boy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cute Ghibli-style boy adventurer">
+          <defs>
+            <clipPath id="avatarClip">
+              <circle cx="100" cy="100" r="97" />
+            </clipPath>
+            <linearGradient id="avSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7fc8f8" />
+              <stop offset="55%" stop-color="#c9ecff" />
+              <stop offset="100%" stop-color="#ffe9b8" />
+            </linearGradient>
+            <linearGradient id="avSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe8cc" />
+              <stop offset="100%" stop-color="#f0bd91" />
+            </linearGradient>
+            <linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2c2d36" />
+              <stop offset="55%" stop-color="#15161c" />
+              <stop offset="100%" stop-color="#08080b" />
+            </linearGradient>
+            <linearGradient id="avCloak" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5b8a3c" />
+              <stop offset="100%" stop-color="#33562a" />
+            </linearGradient>
+            <radialGradient id="avSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#fff3b0" stop-opacity="0" />
+            </radialGradient>
+            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.2" result="blur"/>
+              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+          </defs>
+
+          <g clip-path="url(#avatarClip)">
+            <!-- Ghibli sky -->
+            <rect x="0" y="0" width="200" height="200" fill="url(#avSky)" />
+            <circle cx="152" cy="46" r="46" fill="url(#avSun)" />
+            <circle cx="152" cy="46" r="15" fill="#fff6c9" />
+
+            <!-- Fluffy clouds -->
+            <g fill="#ffffff" opacity="0.92">
+              <ellipse cx="42" cy="52" rx="22" ry="11" />
+              <ellipse cx="58" cy="46" rx="16" ry="12" />
+              <ellipse cx="28" cy="48" rx="12" ry="9" />
+              <ellipse cx="128" cy="70" rx="18" ry="8" opacity="0.8" />
+              <ellipse cx="140" cy="66" rx="11" ry="8" opacity="0.8" />
+            </g>
+
+            <!-- Tiny birds -->
+            <g stroke="#3e5c76" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.8">
+              <path d="M22 78 q4 -5 8 0 q4 -5 8 0" />
+              <path d="M150 92 q3 -4 6 0 q3 -4 6 0" />
+            </g>
+
+            <!-- Soft hills -->
+            <path d="M-10 160 Q 45 120 105 155 T 215 150 L 215 205 L -10 205 Z" fill="#8fce8a" opacity="0.85" />
+            <path d="M-10 175 Q 60 150 120 172 T 215 168 L 215 205 L -10 205 Z" fill="#63b06a" opacity="0.9" />
+            <!-- Tiny flowers -->
+            <g>
+              <circle cx="30" cy="182" r="3.2" fill="#ffb3d1" />
+              <circle cx="30" cy="182" r="1.2" fill="#fff3b0" />
+              <circle cx="168" cy="178" r="3.2" fill="#fff3b0" />
+              <circle cx="168" cy="178" r="1.2" fill="#ff9f68" />
+              <circle cx="52" cy="190" r="2.6" fill="#ffffff" />
+              <circle cx="148" cy="188" r="2.6" fill="#ffb3d1" />
+            </g>
+
+            <!-- Cloak / shoulders -->
+            <path d="M 24 204 Q 30 162 68 150 L 100 162 L 132 150 Q 170 162 176 204 Z" fill="url(#avCloak)" stroke="#22381c" stroke-width="3" stroke-linejoin="round" />
+            <!-- Cloak folds -->
+            <path d="M 46 204 Q 52 176 70 163" fill="none" stroke="#22381c" stroke-width="2.4" opacity="0.55" stroke-linecap="round" />
+            <path d="M 154 204 Q 148 176 130 163" fill="none" stroke="#22381c" stroke-width="2.4" opacity="0.55" stroke-linecap="round" />
+            <!-- Hood rolled behind neck -->
+            <path d="M 62 156 Q 100 172 138 156 Q 132 172 100 180 Q 68 172 62 156 Z" fill="#4e7a33" stroke="#22381c" stroke-width="2.6" stroke-linejoin="round" />
+
+            <!-- Shirt & jacket -->
+            <path d="M 76 162 Q 100 176 124 162 L 130 204 L 70 204 Z" fill="#fff6e5" stroke="#8d6e63" stroke-width="2.4" />
+            <path d="M 76 162 L 90 168 L 84 204 L 68 204 Z" fill="#8d6242" stroke="#4e342e" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M 124 162 L 110 168 L 116 204 L 132 204 Z" fill="#8d6242" stroke="#4e342e" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Tiny red scarf knot -->
+            <path d="M 86 165 Q 100 174 114 165 Q 112 178 100 180 Q 88 178 86 165 Z" fill="#d8433e" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round" />
+            <path d="M 104 176 L 112 194 L 104 192 Z" fill="#d8433e" stroke="#7f1d1d" stroke-width="1.8" stroke-linejoin="round" />
+
+            <!-- Original wing emblem (inspired, not official) -->
+            <g transform="translate(100 168)" opacity="0.95">
+              <path d="M 0 0 Q -9 -5 -12 -12 Q -5 -8 0 -6 Q -6 -11 -8 -16 Q -2 -12 0 -9 Q -3 -14 -3 -18 Q 1 -12 2 -9 Q 4 -14 8 -17 Q 6 -10 3 -6 Q 8 -9 13 -11 Q 9 -4 2 0 Z" fill="#f5f0d8" stroke="#22381c" stroke-width="1.6" stroke-linejoin="round" transform="rotate(180) scale(0.62)" />
+            </g>
+
+            <!-- Neck -->
+            <path d="M 88 138 L 88 158 Q 100 166 112 158 L 112 138 Z" fill="#f2c39b" stroke="#b98a64" stroke-width="2.2" />
+
+            <!-- Short boy's back hair (undercut — no bob shape) -->
+            <path d="M 64 94 Q 54 78 66 64 Q 80 48 102 46 Q 130 48 142 68 Q 150 82 138 94 Q 132 80 122 76 L 80 76 Q 70 82 64 94 Z" fill="#111217" stroke="#050507" stroke-width="3" />
+            <!-- Little top tufts -->
+            <path d="M 70 58 L 60 46 L 80 52 Z M 130 58 L 140 46 L 120 52 Z" fill="#111217" stroke="#050507" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Ears -->
+            <ellipse cx="60" cy="108" rx="7" ry="9" fill="#ffd9b3" stroke="#b98a64" stroke-width="2.2" />
+            <ellipse cx="140" cy="108" rx="7" ry="9" fill="#ffd9b3" stroke="#b98a64" stroke-width="2.2" />
+
+            <!-- Face (slightly squarer boyish jaw) -->
+            <path d="M 62 98 Q 63 72 100 70 Q 137 72 138 98 Q 139 126 121 141 Q 111 150 100 151 Q 89 150 79 141 Q 61 126 62 98 Z" fill="url(#avSkin)" stroke="#b98a64" stroke-width="2.6" />
+            <!-- Face warm shading -->
+            <path d="M 120 140 Q 134 128 136 108 Q 138 126 124 142 Z" fill="#f0b88f" opacity="0.55" />
+
+            <!-- Small scar through the eyebrow -->
+            <g stroke="#c9835f" stroke-width="2" stroke-linecap="round">
+              <line x1="70" y1="84" x2="73" y2="92" />
+            </g>
+            <!-- Smudge of dirt on the other cheek -->
+            <path d="M 124 122 q 6 -1 9 3 q -5 2 -9 -3 Z" fill="#b98a64" opacity="0.55" />
+
+            <!-- Sharp determined Ghibli eyes (boyish) -->
+            <g id="eyes" filter="url(#softGlow)">
+              <!-- Left eye -->
+              <ellipse id="eyeL" cx="82" cy="106" rx="10.2" ry="9.6" fill="#ffffff" stroke="#15161b" stroke-width="2.8" />
+              <circle id="pupilL" cx="84" cy="107.5" r="6.2" fill="#3d5c4a" />
+              <circle cx="84" cy="107.5" r="3.1" fill="#101c15" />
+              <circle cx="81.8" cy="104.6" r="1.6" fill="#ffffff" />
+              <path d="M 70 100 Q 81 94 94 101" fill="none" stroke="#0b0c10" stroke-width="3.6" stroke-linecap="round" />
+
+              <!-- Right eye -->
+              <ellipse id="eyeR" cx="118" cy="106" rx="10.2" ry="9.6" fill="#ffffff" stroke="#15161b" stroke-width="2.8" />
+              <circle id="pupilR" cx="116" cy="107.5" r="6.2" fill="#3d5c4a" />
+              <circle cx="116" cy="107.5" r="3.1" fill="#101c15" />
+              <circle cx="113.8" cy="104.6" r="1.6" fill="#ffffff" />
+              <path d="M 130 100 Q 119 94 106 101" fill="none" stroke="#0b0c10" stroke-width="3.6" stroke-linecap="round" />
+            </g>
+
+            <!-- Thick straight boy eyebrows (angled down toward the nose = determined) -->
+            <path d="M 67 89 L 95 84" fill="none" stroke="#0b0c10" stroke-width="4.4" stroke-linecap="round" />
+            <path d="M 133 89 L 105 84" fill="none" stroke="#0b0c10" stroke-width="4.4" stroke-linecap="round" />
+
+            <!-- Tiny nose -->
+            <path d="M 100 115 q -2.4 3 0.6 4.4" fill="none" stroke="#c98d68" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Confident determined smirk -->
+            <path id="mouth" d="M 90 130 Q 100 134 110 128" fill="none" stroke="#7a3b2e" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Short spiky black hair with a fringe (boy's cut) -->
+            <path d="M 62 94 Q 55 76 68 62 Q 82 46 104 46 Q 132 48 142 72 Q 146 84 138 94 Q 134 82 128 78 Q 124 90 116 82 Q 110 92 102 82 Q 94 94 86 82 Q 78 92 74 82 Q 68 88 62 94 Z" fill="url(#avHair)" stroke="#050507" stroke-width="3" stroke-linejoin="round" />
+            <!-- Spiky hair tufts on top -->
+            <path d="M 82 52 Q 74 36 88 46 Q 88 30 100 44 Q 108 29 114 46 Q 128 38 122 54" fill="url(#avHair)" stroke="#050507" stroke-width="3" stroke-linejoin="round" />
+            <!-- Cool grey-blue hair shine -->
+            <path d="M 74 68 Q 90 55 112 58" fill="none" stroke="#4d5266" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+            <path d="M 116 62 Q 128 66 134 76" fill="none" stroke="#4d5266" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+
+            <!-- Sharp boyish fringe strands -->
+            <path d="M 66 88 Q 72 74 84 70 Q 78 82 80 90 Z" fill="#15161c" stroke="#050507" stroke-width="1.8" />
+            <path d="M 94 70 Q 106 66 116 74 Q 106 76 102 86 Z" fill="#15161c" stroke="#050507" stroke-width="1.8" />
+            <path d="M 118 74 Q 132 77 139 90 Q 127 83 122 88 Z" fill="#15161c" stroke="#050507" stroke-width="1.8" />
+            <!-- Short sideburns -->
+            <path d="M 62 90 L 64 106 L 68 94 Z" fill="#111217" />
+            <path d="M 138 90 L 136 106 L 132 94 Z" fill="#111217" />
+            <!-- Plaster across the bridge of the nose (scraped-up scout look) -->
+            <g transform="rotate(-4 100 114)">
+              <rect x="90" y="111.5" width="20" height="4.6" rx="1.4" fill="#f3e3c6" stroke="#b9976f" stroke-width="1.1" />
+              <line x1="96" y1="112.5" x2="96" y2="115.2" stroke="#cfb08a" stroke-width="1" />
+              <line x1="104" y1="112.5" x2="104" y2="115.2" stroke="#cfb08a" stroke-width="1" />
+            </g>
+          </g>
+          <circle cx="100" cy="100" r="97" fill="none" stroke="#f5f5dc" stroke-width="5" />
+        </svg>
+      </div>
+      <div class="avatar-name" id="avatarName">Raremaster_ray</div>
+      <div class="avatar-status" id="avatarStatus">hello ☺</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main id="main">
+
+    <!-- About Me -->
+    <section id="about" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">✧ About Me ✧</h2>
+        <p class="section-sub">welcome to my pixel world</p>
+      </div>
+      <div class="glass-card about-card">
+        <p>Hiiii I am <strong>ray</strong>, a 16 year old boy trying to be different. I love games, I love game dev as well, and I am currently studying for the JEE exam. The most important thing — I am a music lunatic ;) I am developing a song (soon releasing)…………………………</p>
+        <p>I want to ask you a question — are you happy right now?</p>
+        <p>This website is made to share stuff about me, and if you guys wanna ask me something, you can! I read all of them.</p>
+        <p>Last thing: "Chase your dreams" :)</p>
+      </div>
+
+      <!-- Bios / socials -->
+      <div class="socials glass-card">
+        <h3 class="socials-title">⚔ Find Me Online ⚔</h3>
+        <div class="socials-grid">
+          <button type="button" class="social-card discord" id="copyDiscord" data-handle="notrareninjaray" title="Click to copy my Discord username">
+            <span class="social-icon">💬</span>
+            <span class="social-info"><strong>Discord</strong><span>notrareninjaray</span></span>
+            <em class="social-hint">click to copy</em>
+          </button>
+          <a class="social-card roblox" href="https://www.roblox.com/users/7428263240/profile" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon">🎮</span>
+            <span class="social-info"><strong>Roblox</strong><span>My Roblox Profile</span></span>
+            <em class="social-hint">visit ↗</em>
+          </a>
+          <a class="social-card github" href="https://github.com/rareninja-ray" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon">🐙</span>
+            <span class="social-info"><strong>GitHub</strong><span>rareninja-ray</span></span>
+            <em class="social-hint">visit ↗</em>
+          </a>
+          <a class="social-card youtube" href="https://www.youtube.com/channel/UCCCmVjy3NIIFtaU_HMsr29Q" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon">▶</span>
+            <span class="social-info"><strong>YouTube</strong><span>My YouTube Channel</span></span>
+            <em class="social-hint">visit ↗</em>
+          </a>
+        </div>
+        <p class="socials-status" id="socialStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Birthday Countdown -->
+    <section id="birthday" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">🎂 My Birthday Countdown 🌸</h2>
+        <p class="section-sub">17th February — can't wait!</p>
+      </div>
+      <div class="glass-card birthday-card">
+        <div class="countdown-wrap">
+          <div class="time-box">
+            <span class="time-number" id="bday-days">00</span>
+            <span class="time-label">DAYS</span>
+          </div>
+          <div class="time-box">
+            <span class="time-number" id="bday-hours">00</span>
+            <span class="time-label">HOURS</span>
+          </div>
+          <div class="time-box">
+            <span class="time-number" id="bday-mins">00</span>
+            <span class="time-label">MINS</span>
+          </div>
+          <div class="time-box">
+            <span class="time-number" id="bday-secs">00</span>
+            <span class="time-label">SECS</span>
+          </div>
+        </div>
+        <div id="bday-message" class="bday-message hidden">
+          <h3>HAPPY BIRTHDAY RAY! 🎉🎂</h3>
+          <p>Make a wish and chase your dreams! ✨</p>
+        </div>
+        <p class="birthday-note">Pixel cake loading… 🍰</p>
+      </div>
+    </section>
+
+    <!-- My Life -->
+    <section id="life" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">🍂 My Life 🌸</h2>
+        <p class="section-sub">how it's growing so far</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h3>Childhood</h3>
+            <p>I started gaming when I was 4, and till this date I love gaming as much as I loved it back then. I hated studies up to 6th grade, but now I love it as it is very interesting lol — and it's the one thing that will help us grow.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h3>Teen Years</h3>
+            <p>Currently studying for JEE and CBSE exams. Also trying game development mainly with Roblox, and working on a music called "THOUGHT OF YOU" releasing soon ;) Future aim: to be free and rich enough to explore the world and be remembered by the world as an evolution. My fav anime is Attack on Titan. SINSO_SASOGAYO</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <h3>Now & Future</h3>
+            <p>Working toward dreams, one pixel and one note at a time. Chase your dreams :)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Favourite Stuff -->
+    <section id="favs" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">🎮 My Favourite Stuff</h2>
+        <p class="section-sub">games, hobbies, and wishes</p>
+      </div>
+      <div class="favs-grid">
+        <div class="fav-card">
+          <div class="fav-icon">🕹</div>
+          <h3>Favorite Games</h3>
+          <p>Roblox and Hollow Knight — endless worlds, cozy adventures, and a little challenge.</p>
+        </div>
+        <div class="fav-card">
+          <div class="fav-icon">📺</div>
+          <h3>Favorite Anime</h3>
+          <p>Attack on Titan — absolute masterpiece.</p>
+        </div>
+        <div class="fav-card">
+          <div class="fav-icon">🎨</div>
+          <h3>Hobby</h3>
+          <p>Game dev (Roblox), drawing, and making pixel art.</p>
+        </div>
+        <div class="fav-card">
+          <div class="fav-icon">🛒</div>
+          <h3>Want to Buy</h3>
+          <p>A Crystal Bundle from Roblox Rivals and a good PC.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Working On -->
+    <section id="projects" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">🛠 Stuff I'm Working On</h2>
+        <p class="section-sub">current pixel projects</p>
+      </div>
+      <div class="projects-grid">
+        <div class="proj-card">
+          <h3>This Website</h3>
+          <p>Adding more animations and secrets.</p>
+          <span class="badge active">In Progress</span>
+        </div>
+        <div class="proj-card">
+          <h3>Song: "THOUGHT OF YOU"</h3>
+          <p>Music lunatic production — releasing soon ;)</p>
+          <span class="badge active">In Progress</span>
+        </div>
+        <div class="proj-card">
+          <h3>Roblox Game Dev</h3>
+          <p>Building games on Roblox while prepping for JEE & CBSE.</p>
+          <span class="badge idea">Idea</span>
+        </div>
+        <div class="proj-card">
+          <h3>Titan Slayer — ODM Arena</h3>
+          <p>No guns: blade combos, gas dash, slide and ODM grapple against titans. Playable in the Game section.</p>
+          <span class="badge live">Live</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Section -->
+    <section id="game" class="section reveal game-section">
+      <div class="section-header">
+        <h2 class="section-title">⚔ Titan Slayer — ODM Arena</h2>
+        <p class="section-sub">no guns • blade combos • gas dash • slide • ODM grapple • auto-respawn on defeat</p>
+      </div>
+      <div class="game-wrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="game-ui">
+          <div class="hud"><span class="hud-label">SCORE</span><span id="hudScore">0</span></div>
+          <div class="hud"><span class="hud-label">SLAIN</span><span id="hudKills">0</span></div>
+          <div class="hud"><span class="hud-label">WAVE</span><span id="hudWave">1</span></div>
+          <div class="hud"><span class="hud-label">BEST</span><span id="hudBest">0</span></div>
+          <button class="glass-btn" id="muteBtn" title="Mute Sound">🔊</button>
+        </div>
+        <div id="gameOverlay" class="game-overlay hidden">
+          <div class="overlay-card">
+            <h3>YOU WERE CAUGHT!</h3>
+            <p>Respawning in <span id="respawnCount">3</span>…</p>
+          </div>
+        </div>
+        <div id="gameStart" class="game-overlay start-screen">
+          <div class="overlay-card">
+            <h3>TITAN SLAYER</h3>
+            <p class="game-controls">WASD / Arrows move &nbsp;•&nbsp; Mouse aim &nbsp;•&nbsp; Click or Space slash (3-hit combo)<br>Shift gas dash &nbsp;•&nbsp; C slide &nbsp;•&nbsp; E ODM grapple (right-click too) &nbsp;•&nbsp; 3 ♥</p>
+            <button class="glass-btn btn-big" id="startGameBtn" onclick="window.startGame()">▶ START GAME</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Letters -->
+    <section id="letters" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">✉ Letters from Visitors</h2>
+        <p class="section-sub">send me a note, i read all of them</p>
+      </div>
+      <div class="letters-wrap">
+        <div class="letter-form-card glass-card">
+          <h3>Send Me a Letter</h3>
+          <form id="letterForm">
+            <label>Your name</label>
+            <input type="text" id="letterName" placeholder="e.g. Luna" maxlength="20" required />
+            <label>Your letter</label>
+            <textarea id="letterText" placeholder="What's on your mind?" rows="4" required></textarea>
+            <button type="submit" class="glass-btn">Send Letter ✉</button>
+          </form>
+          <p id="letterStatus" class="status-msg"></p>
+        </div>
+        <div class="letters-list-wrap">
+          <div class="letters-list" id="lettersList">
+            <p class="empty-letters">No letters yet. Be the first!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section id="help" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">❓ Help & About This Site</h2>
+        <p class="section-sub">how to wander around</p>
+      </div>
+      <div class="help-grid">
+        <div class="help-card glass-card">
+          <h3>Navigate</h3>
+          <p>Click the menu above. Buttons bounce when pressed! The whole sky follows your local clock too — after 7 PM it turns into a moonlit night theme.</p>
+        </div>
+        <div class="help-card glass-card">
+          <h3>Play the Game</h3>
+          <p>Hit START GAME. WASD/Arrows move, mouse aims, click or Space slashes (3rd hit is a spin finisher). Shift = gas dash, C = slide, E or right-click = ODM grapple. No guns — zips to titans for a 360° ODM strike. You have 3 lives, and it auto-respawns when caught!</p>
+        </div>
+        <div class="help-card glass-card">
+          <h3>Music</h3>
+          <p>Press the 🎵 Music button at the top to turn the background track on or off.</p>
+        </div>
+        <div class="help-card glass-card">
+          <h3>Send a Letter</h3>
+          <p>Write your name and message, then hit Send. I read them all.</p>
+        </div>
+      </div>
+      <p class="footer-note">Made with pixel love by Raremaster_ray. Chase your dreams :) SINSO_SASOGAYO</p>
+    </section>
+
+  </main>
+
+  <!-- ===== Letter Sent Toast ===== -->
+  <div id="letterToast" class="letter-toast" role="status" aria-live="polite">
+    <div class="toast-envelope">
+      <span class="toast-flap"></span>
+      <span class="toast-seal">✉</span>
+    </div>
+    <div class="toast-text">
+      <strong>Letter Sent!</strong>
+      <span>I'll read it soon ✨</span>
+    </div>
+    <i class="toast-spark s1">✦</i>
+    <i class="toast-spark s2">✦</i>
+    <i class="toast-spark s3">✦</i>
+  </div>
+
+  <!-- ===== Slice SFX Toggle ===== -->
+  <button id="sfxBtn" class="sfx-btn" title="Toggle slice sound effects" aria-label="Toggle slice sound effects">⚔ SFX: ON</button>
+
+  <script src="script.js?v=10"></script>
+</body>
+</html>
